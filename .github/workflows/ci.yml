@@ -17,3 +17,16 @@ jobs:
     permissions:
       contents: read
       packages: write
+  # cosign keyless signature of the pushed image (sharkops-io/.github sign.yml),
+  # which image verification (Talos, cosign verify) checks.
+  sign:
+    needs: [ci]
+    if: github.event_name != 'pull_request'
+    uses: sharkops-io/.github/.github/workflows/sign.yml@main
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      image: ${{ needs.ci.outputs.image }}
+      digest: ${{ needs.ci.outputs.digest }}
